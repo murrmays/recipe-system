@@ -2,10 +2,11 @@ import { Component } from '@angular/core';
 import { delay, Observable, of } from 'rxjs';
 import { ProductFilter, ProductSort } from '../../../product/models/product-filters';
 import { DishFilter } from '../../../dish/models/dish-filter';
-import { Dish, DishDraft, DishIngredient } from '../../../dish/models/dish';
+import { Dish, DishDraft } from '../../../dish/models/dish';
 import { DishCategory } from '../../../dish/models/dish-category';
 import { Flag } from '../../models/flags';
 import { Product, ProductDraft } from '../../../product/models/product';
+import { DishIngredient } from '../../../dish/models/dish-ingredient';
 
 const PRODUCT_SORT_COMPARATORS: Record<ProductSort, (a: Product, b: Product) => number> = {
   nameAsc: (a, b) => a.name.localeCompare(b.name),

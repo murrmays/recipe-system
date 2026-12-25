@@ -1,6 +1,7 @@
 import { Flag } from '../../core/models/flags';
 import { Product } from '../../product/models/product';
 import { DishCategory } from './dish-category';
+import { DishIngredient } from './dish-ingredient';
 
 export interface Dish {
   id: string;
@@ -16,11 +17,6 @@ export interface Dish {
   flags?: Flag[];
   creationDate?: Date;
   editDate?: Date;
-}
-
-export interface DishIngredient {
-  product: Product;
-  amount: number;
 }
 
 export type DishDraft = Omit<Dish, 'id' | 'creationDate' | 'editDate'>;

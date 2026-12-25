@@ -1,10 +1,11 @@
 import { Component, inject } from '@angular/core';
-import { Dish, DishDraft, DishIngredient } from '../../models/dish';
+import { Dish, DishDraft } from '../../models/dish';
 import { Observable, throwError } from 'rxjs';
 import { NutritionValue } from '../../../core/models/nutrition-value';
 import { DishFilter } from '../../models/dish-filter';
 import { MockDbService } from '../../../core/data/mock-db-service/mock-db-service';
 import { ApiService } from '../../../core/data/api-service/api-service';
+import { DishIngredient } from '../../models/dish-ingredient';
 
 @Component({
   selector: 'app-dish-service',
@@ -89,39 +90,37 @@ export class DishService {
   }
 
   countNutritionValue(ingredients: DishIngredient[]): NutritionValue {
-    // const safePortionSize = Number(portionSize) || 0;
+    let totalWeight = 0;
 
-    const totals = (ingredients || []).reduce(
-      (acc, curr) => {
-        const weight = Math.max(0, Number(curr.amount) || 0);
-        const prod = curr.product;
+    const totals = (ingredients || []).reduce<NutritionValue>(
+      (acc, ingredient) => {
+        if (!ingredient.product) return acc;
 
-        if (!prod) return acc;
-        const ratio = weight / 100;
+        const nutrition = ingredient.calculateNutrition();
+
+        totalWeight += Math.max(0, Number(ingredient.amount) || 0);
 
         return {
-          weight: acc.weight + weight,
-          calories: acc.calories + (Number(prod.calories) || 0) * ratio,
-          proteins: acc.proteins + (Number(prod.proteins) || 0) * ratio,
-          fats: acc.fats + (Number(prod.fats) || 0) * ratio,
-          carbs: acc.carbs + (Number(prod.carbs) || 0) * ratio,
+          calories: acc.calories + nutrition.calories,
+          proteins: acc.proteins + nutrition.proteins,
+          fats: acc.fats + nutrition.fats,
+          carbs: acc.carbs + nutrition.carbs,
         };
       },
-      { weight: 0, calories: 0, proteins: 0, fats: 0, carbs: 0 },
+      {
+        calories: 0,
+        proteins: 0,
+        fats: 0,
+        carbs: 0,
+      },
     );
 
-    if (totals.weight === 0) {
+    if (totalWeight === 0) {
       return { calories: 0, proteins: 0, fats: 0, carbs: 0 };
     }
-    const round = (val: number) => Number(val.toFixed(1));
-    // const factor = safePortionSize / totals.weight;
 
-    // return {
-    //   calories: round(totals.calories * factor),
-    //   proteins: round(totals.proteins * factor),
-    //   fats: round(totals.fats * factor),
-    //   carbs: round(totals.carbs * factor),
-    // };
+    const round = (value: number) => Number(value.toFixed(1));
+
     return {
       calories: round(totals.calories),
       proteins: round(totals.proteins),
