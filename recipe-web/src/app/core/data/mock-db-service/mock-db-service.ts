@@ -1,11 +1,28 @@
 import { Component } from '@angular/core';
 import { delay, Observable, of } from 'rxjs';
-import { ProductFilter } from '../../../product/models/product-filters';
+import { ProductFilter, ProductSort } from '../../../product/models/product-filters';
 import { DishFilter } from '../../../dish/models/dish-filter';
 import { Dish, DishDraft, DishIngredient } from '../../../dish/models/dish';
 import { DishCategory } from '../../../dish/models/dish-category';
 import { Flag } from '../../models/flags';
 import { Product, ProductDraft } from '../../../product/models/product';
+
+const PRODUCT_SORT_COMPARATORS: Record<ProductSort, (a: Product, b: Product) => number> = {
+  nameAsc: (a, b) => a.name.localeCompare(b.name),
+  nameDesc: (a, b) => b.name.localeCompare(a.name),
+
+  caloriesAsc: (a, b) => a.calories - b.calories,
+  caloriesDesc: (a, b) => b.calories - a.calories,
+
+  proteinsAsc: (a, b) => a.proteins - b.proteins,
+  proteinsDesc: (a, b) => b.proteins - a.proteins,
+
+  fatsAsc: (a, b) => a.fats - b.fats,
+  fatsDesc: (a, b) => b.fats - a.fats,
+
+  carbsAsc: (a, b) => a.carbs - b.carbs,
+  carbsDesc: (a, b) => b.carbs - a.carbs,
+};
 
 @Component({
   selector: 'app-mock-db-service',
@@ -38,53 +55,16 @@ export class MockDbService {
   getFilteredProducts(filters: ProductFilter): Observable<Product[]> {
     const allProducts = this.readFromStorage<Product[]>(this.products_key);
 
-    const filteredProducts = allProducts.filter((p) => {
-      const matchesSearch =
-        !filters.search ||
-        p.name.toLowerCase().includes(filters.search.toLowerCase()) ||
-        p.ingredients?.toLowerCase().includes(filters.search.toLowerCase());
-      const matchesCategory =
-        !filters.categories?.length || filters.categories.includes(p.category);
-      const matchesReadiness =
-        !filters.readiness?.length || filters.readiness.includes(p.readiness);
-      const matchesFlags =
-        !filters.flags?.length || filters.flags.every((f) => p.flags?.includes(f));
-
-      return matchesSearch && matchesCategory && matchesReadiness && matchesFlags;
-    });
+    const filteredProducts = allProducts.filter((product) =>
+      this.matchesProductFilters(product, filters),
+    );
 
     if (filters.sort) {
-      filteredProducts.sort((a, b) => {
-        switch (filters.sort) {
-          case 'nameAsc':
-            return a.name.localeCompare(b.name);
-          case 'nameDesc':
-            return b.name.localeCompare(a.name);
+      const comparator = PRODUCT_SORT_COMPARATORS[filters.sort];
 
-          case 'caloriesAsc':
-            return a.calories - b.calories;
-          case 'caloriesDesc':
-            return b.calories - a.calories;
-
-          case 'proteinsAsc':
-            return a.proteins - b.proteins;
-          case 'proteinsDesc':
-            return b.proteins - a.proteins;
-
-          case 'fatsAsc':
-            return a.fats - b.fats;
-          case 'fatsDesc':
-            return b.fats - a.fats;
-
-          case 'carbsAsc':
-            return a.carbs - b.carbs;
-          case 'carbsDesc':
-            return b.carbs - a.carbs;
-
-          default:
-            return 0;
-        }
-      });
+      if (comparator) {
+        filteredProducts.sort(comparator);
+      }
     }
 
     return of(filteredProducts).pipe(delay(500));
@@ -137,7 +117,7 @@ export class MockDbService {
       name: cleanName,
       category: category,
       flags: flags,
-      creationDate: new Date()
+      creationDate: new Date(),
     };
 
     dishes.push(newDish);
@@ -282,5 +262,36 @@ export class MockDbService {
       ];
       this.saveToStorage(this.products_key, products);
     }
+  }
+
+  private matchesProductFilters(product: Product, filters: ProductFilter): boolean {
+    return (
+      this.matchesSearch(product, filters.search) &&
+      this.matchesCategory(product, filters.categories) &&
+      this.matchesReadiness(product, filters.readiness) &&
+      this.matchesFlags(product, filters.flags)
+    );
+  }
+
+  private matchesSearch(product: Product, search?: string): boolean {
+    if (!search) return true;
+
+    const query = search.toLowerCase();
+    return (
+      product.name.toLowerCase().includes(query) ||
+      Boolean(product.ingredients?.toLowerCase().includes(query))
+    );
+  }
+
+  private matchesCategory(product: Product, categories?: ProductFilter['categories']): boolean {
+    return !categories?.length || categories.includes(product.category);
+  }
+
+  private matchesReadiness(product: Product, readiness?: ProductFilter['readiness']): boolean {
+    return !readiness?.length || readiness.includes(product.readiness);
+  }
+
+  private matchesFlags(product: Product, flags?: ProductFilter['flags']): boolean {
+    return !flags?.length || flags.every((flag) => product.flags?.includes(flag));
   }
 }
