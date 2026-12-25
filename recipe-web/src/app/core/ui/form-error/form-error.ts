@@ -1,5 +1,37 @@
 import { Component, input } from '@angular/core';
-import { AbstractControl} from '@angular/forms';
+import { AbstractControl } from '@angular/forms';
+
+const ERROR_PRIORITY = [
+  'required',
+  'min',
+  'minlength',
+  'maxlength',
+  'max',
+  'nutritionOverload',
+] as const;
+
+const ERROR_MESSAGES: Record<string, (error: unknown) => string> = {
+  required: () => 'Это поле обязательно',
+  min: () => 'Слишком маленькое значение',
+  minlength: (error) => {
+    const { requiredLength, actualLength } = error as {
+      requiredLength: number;
+      actualLength: number;
+    };
+
+    return `Минимум символов: ${requiredLength} (введено: ${actualLength})`;
+  },
+  maxlength: (error) => {
+    const { requiredLength, actualLength } = error as {
+      requiredLength: number;
+      actualLength: number;
+    };
+
+    return `Максимум символов: ${requiredLength} (введено: ${actualLength})`;
+  },
+  max: () => 'Слишком большое значение',
+  nutritionOverload: () => 'Сумма белков, жиров и углеводов не может быть больше 100',
+};
 
 @Component({
   selector: 'app-form-error',
@@ -17,21 +49,16 @@ export class FormError {
       return null;
     }
 
-    if (ctrl.hasError('required')) return 'Это поле обязательно';
-    if (ctrl.hasError('min')) return 'Слишком маленькое значение';
-    if (ctrl.hasError('minlength')) {
-      const error = ctrl.errors?.['minlength'];
-      return `Минимум символов: ${error.requiredLength} (введено: ${error.actualLength})`;
-    }
-    if (ctrl.hasError('maxlength')) {
-      const error = ctrl.errors?.['maxlength'];
-      return `Максимум символов: ${error.requiredLength} (введено: ${error.actualLength})`;
-    }
-    if (ctrl.hasError('max')) return 'Слишком большое значение';
-    if (ctrl.hasError('nutritionOverload')) {
-      return 'Сумма белков, жиров и углеводов не может быть больше 100';
-    }
+    return this.getFirstErrorMessage(ctrl);
+  }
 
-    return null;
+  private getFirstErrorMessage(ctrl: AbstractControl): string | null {
+    const errorKey = ERROR_PRIORITY.find((key) => ctrl.hasError(key));
+
+    if (!errorKey) return null;
+
+    const errorMessage = ERROR_MESSAGES[errorKey];
+
+    return errorMessage(ctrl.getError(errorKey));
   }
 }
