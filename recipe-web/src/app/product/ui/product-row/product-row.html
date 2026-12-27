@@ -30,12 +30,12 @@
     </div>
     <div class="product-header">
       <span class="product-title">{{ productInfo().name }}</span>
-      <span class="badge calories">{{ productInfo().calories }} кк</span>
+      <span class="badge calories">{{ productInfo().nutritionValue.calories }} кк</span>
     </div>
     <div class="nutrition-info">
-      <span class="n-badge proteins">Б: {{ productInfo().proteins }}г</span>
-      <span class="n-badge fats">Ж: {{ productInfo().fats }}г</span>
-      <span class="n-badge carbs">У: {{ productInfo().carbs }}г</span>
+      <span class="n-badge proteins">Б: {{ productInfo().nutritionValue.proteins }}г</span>
+      <span class="n-badge fats">Ж: {{ productInfo().nutritionValue.fats }}г</span>
+      <span class="n-badge carbs">У: {{ productInfo().nutritionValue.carbs }}г</span>
     </div>
     @if (productInfo().ingredients) {
       <div class="product-description">

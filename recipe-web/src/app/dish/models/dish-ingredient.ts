@@ -11,10 +11,10 @@ export class DishIngredient {
     const ratio = Math.max(0, Number(this.amount) || 0) / 100;
 
     return {
-      calories: (Number(this.product.calories) || 0) * ratio,
-      proteins: (Number(this.product.proteins) || 0) * ratio,
-      fats: (Number(this.product.fats) || 0) * ratio,
-      carbs: (Number(this.product.carbs) || 0) * ratio,
+      calories: (Number(this.product.nutritionValue.calories) || 0) * ratio,
+      proteins: (Number(this.product.nutritionValue.proteins) || 0) * ratio,
+      fats: (Number(this.product.nutritionValue.fats) || 0) * ratio,
+      carbs: (Number(this.product.nutritionValue.carbs) || 0) * ratio,
     };
   }
 }

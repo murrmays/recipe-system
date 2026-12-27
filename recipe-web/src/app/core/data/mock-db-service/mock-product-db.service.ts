@@ -8,17 +8,17 @@ const PRODUCT_SORT_COMPARATORS: Record<ProductSort, (a: Product, b: Product) => 
   nameAsc: (a, b) => a.name.localeCompare(b.name),
   nameDesc: (a, b) => b.name.localeCompare(a.name),
 
-  caloriesAsc: (a, b) => a.calories - b.calories,
-  caloriesDesc: (a, b) => b.calories - a.calories,
+  caloriesAsc: (a, b) => a.nutritionValue.calories - b.nutritionValue.calories,
+  caloriesDesc: (a, b) => b.nutritionValue.calories - a.nutritionValue.calories,
 
-  proteinsAsc: (a, b) => a.proteins - b.proteins,
-  proteinsDesc: (a, b) => b.proteins - a.proteins,
+  proteinsAsc: (a, b) => a.nutritionValue.proteins - b.nutritionValue.proteins,
+  proteinsDesc: (a, b) => b.nutritionValue.proteins - a.nutritionValue.proteins,
 
-  fatsAsc: (a, b) => a.fats - b.fats,
-  fatsDesc: (a, b) => b.fats - a.fats,
+  fatsAsc: (a, b) => a.nutritionValue.fats - b.nutritionValue.fats,
+  fatsDesc: (a, b) => b.nutritionValue.fats - a.nutritionValue.fats,
 
-  carbsAsc: (a, b) => a.carbs - b.carbs,
-  carbsDesc: (a, b) => b.carbs - a.carbs,
+  carbsAsc: (a, b) => a.nutritionValue.carbs - b.nutritionValue.carbs,
+  carbsDesc: (a, b) => b.nutritionValue.carbs - a.nutritionValue.carbs,
 };
 
 export class ProductDbService {
@@ -132,10 +132,12 @@ export class ProductDbService {
           id: crypto.randomUUID(),
           name: 'Картошка',
           photos: [],
-          calories: 300,
-          proteins: 6,
-          fats: 4,
-          carbs: 60,
+          nutritionValue: {
+            calories: 300,
+            proteins: 6,
+            fats: 4,
+            carbs: 60,
+          },
           ingredients: '',
           category: 'Овощи',
           readiness: 'Требует приготовления',
@@ -146,10 +148,12 @@ export class ProductDbService {
           id: crypto.randomUUID(),
           name: 'Мясо',
           photos: [],
-          calories: 500,
-          proteins: 30,
-          fats: 20,
-          carbs: 6,
+          nutritionValue: {
+            calories: 500,
+            proteins: 30,
+            fats: 20,
+            carbs: 6,
+          },
           ingredients: '',
           category: 'Мясной',
           readiness: 'Требует приготовления',

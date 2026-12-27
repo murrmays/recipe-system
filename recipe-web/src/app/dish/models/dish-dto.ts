@@ -1,0 +1,32 @@
+import { Flag } from '../../core/models/flags';
+import { Dish } from './dish';
+import { DishCategory } from './dish-category';
+import { DishIngredient } from './dish-ingredient';
+
+export interface DishDto {
+  id: string;
+  name: string;
+  photos?: (File | string)[];
+  calories: number;
+    proteins: number;
+    fats: number;
+    carbs: number;
+  ingredients: DishIngredient[];
+  portionSize: number;
+  category: DishCategory;
+  flags?: Flag[];
+  creationDate?: Date;
+  editDate?: Date;
+}
+
+export function mapDishDto(dto: DishDto): Dish {
+  return {
+    ...dto,
+    nutritionValue: {
+      calories: dto.calories,
+      proteins: dto.proteins,
+      fats: dto.fats,
+      carbs: dto.carbs,
+    },
+  };
+}

@@ -31,10 +31,12 @@ export class ProductCreationForm {
     {
       name: ['', [Validators.required, Validators.minLength(2)]],
       photos: [[] as (string | File)[], [Validators.min(0), Validators.maxLength(5)]],
-      calories: [0, [Validators.required, Validators.min(0)]],
-      proteins: [0, [Validators.required, Validators.min(0), Validators.max(100)]],
-      fats: [0, [Validators.required, Validators.min(0), Validators.max(100)]],
-      carbs: [0, [Validators.required, Validators.min(0), Validators.max(100)]],
+      nutritionValue: this.formBuilder.nonNullable.group({
+        calories: [0, [Validators.required, Validators.min(0)]],
+        proteins: [0, [Validators.required, Validators.min(0), Validators.max(100)]],
+        fats: [0, [Validators.required, Validators.min(0), Validators.max(100)]],
+        carbs: [0, [Validators.required, Validators.min(0), Validators.max(100)]],
+      }),
       ingredients: [''],
       category: ['Овощи' as ProductCategory, Validators.required],
       readiness: ['' as Readiness, Validators.required],

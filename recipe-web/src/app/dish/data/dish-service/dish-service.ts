@@ -22,10 +22,10 @@ export class DishService {
 
     const dishDto = {
       name: draft.name,
-      calories: draft.calories,
-      proteins: draft.proteins,
-      fats: draft.fats,
-      carbs: draft.carbs,
+      calories: draft.nutritionValue.calories,
+      proteins: draft.nutritionValue.proteins,
+      fats: draft.nutritionValue.fats,
+      carbs: draft.nutritionValue.carbs,
       category: draft.category,
       portionSize: draft.portionSize,
       ingredients: draft.ingredients.map((ing) => ({
@@ -61,10 +61,7 @@ export class DishService {
 
     const dishDto = {
       name: draft.name,
-      calories: draft.calories,
-      proteins: draft.proteins,
-      fats: draft.fats,
-      carbs: draft.carbs,
+      nutritionValue: draft.nutritionValue,
       category: draft.category,
       portionSize: draft.portionSize,
       ingredients: draft.ingredients.map((ing) => ({

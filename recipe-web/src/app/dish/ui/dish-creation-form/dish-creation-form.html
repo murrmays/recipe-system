@@ -10,32 +10,36 @@
     <app-form-error [control]="form.controls.name"></app-form-error>
   </div>
   <div class="row">
-    <div class="form-group">
+    <div formGroupName="nutritionValue" class="form-group">
       <label>Калорийность</label>
       <input type="number" formControlName="calories" />
-      <app-form-error [control]="form.controls.calories"></app-form-error>
+      <app-form-error [control]="form.controls.nutritionValue.controls.calories"></app-form-error>
     </div>
+
     <div class="form-group">
       <label>Размер порции (г)</label>
       <input type="number" formControlName="portionSize" />
       <app-form-error [control]="form.controls.portionSize"></app-form-error>
     </div>
   </div>
-  <div class="nutrients-row">
+
+  <div formGroupName="nutritionValue" class="nutrients-row">
     <div class="form-group">
       <label>Белки</label>
       <input type="number" formControlName="proteins" />
-      <app-form-error [control]="form.controls.proteins"></app-form-error>
+      <app-form-error [control]="form.controls.nutritionValue.controls.proteins"></app-form-error>
     </div>
+
     <div class="form-group">
       <label>Жиры</label>
       <input type="number" formControlName="fats" />
-      <app-form-error [control]="form.controls.fats"></app-form-error>
+      <app-form-error [control]="form.controls.nutritionValue.controls.fats"></app-form-error>
     </div>
+
     <div class="form-group">
       <label>Углеводы</label>
       <input type="number" formControlName="carbs" />
-      <app-form-error [control]="form.controls.carbs"></app-form-error>
+      <app-form-error [control]="form.controls.nutritionValue.controls.carbs"></app-form-error>
     </div>
   </div>
   <app-form-error [control]="form"></app-form-error>
@@ -46,7 +50,7 @@
         <select formControlName="product" class="product-select" [compareWith]="compareProducts">
           <option [ngValue]="null" disabled>Выберите продукт</option>
           @for (p of productOptions(); track p.id) {
-            <option [ngValue]="p">{{ p.name }} ({{ p.calories }} кк.)</option>
+            <option [ngValue]="p">{{ p.name }} ({{ p.nutritionValue.calories }} кк.)</option>
           } @empty {
             <option disabled>Продуктов пока нет</option>
           }

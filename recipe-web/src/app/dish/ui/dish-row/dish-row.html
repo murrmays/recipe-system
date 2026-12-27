@@ -30,15 +30,15 @@
     </div>
     <div class="dish-header">
       <span class="dish-title">{{ dishInfo().name }}</span>
-      <span class="badge calories">{{ dishInfo().calories }} кк</span>
+      <span class="badge calories">{{ dishInfo().nutritionValue.calories }} кк</span>
     </div>
     <div class="additional-info">
       <span>{{ dishInfo().category }}</span>
     </div>
     <div class="nutrition-info">
-      <span class="n-badge proteins">Б: {{ dishInfo().proteins }}г</span>
-      <span class="n-badge fats">Ж: {{ dishInfo().fats }}г</span>
-      <span class="n-badge carbs">У: {{ dishInfo().carbs }}г</span>
+      <span class="n-badge proteins">Б: {{ dishInfo().nutritionValue.proteins }}г</span>
+      <span class="n-badge fats">Ж: {{ dishInfo().nutritionValue.fats }}г</span>
+      <span class="n-badge carbs">У: {{ dishInfo().nutritionValue.carbs }}г</span>
     </div>
     <div class="ingredient-section">
       <div class="ingredient-header" (click)="toggleIngredients($event)">

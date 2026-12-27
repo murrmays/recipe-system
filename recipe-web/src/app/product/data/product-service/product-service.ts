@@ -20,10 +20,10 @@ export class ProductService {
 
     const productDto = {
       name: draft.name,
-      calories: draft.calories,
-      proteins: draft.proteins,
-      fats: draft.fats,
-      carbs: draft.carbs,
+      calories: draft.nutritionValue.calories,
+      proteins: draft.nutritionValue.proteins,
+      fats: draft.nutritionValue.fats,
+      carbs: draft.nutritionValue.carbs,
       category: draft.category,
       readiness: draft.readiness,
       ingredients: draft.ingredients,
@@ -56,10 +56,10 @@ export class ProductService {
 
     const productDto = {
       name: draft.name,
-      calories: draft.calories,
-      proteins: draft.proteins,
-      fats: draft.fats,
-      carbs: draft.carbs,
+      calories: draft.nutritionValue.calories,
+      proteins: draft.nutritionValue.proteins,
+      fats: draft.nutritionValue.fats,
+      carbs: draft.nutritionValue.carbs,
       category: draft.category,
       readiness: draft.readiness,
       ingredients: draft.ingredients,

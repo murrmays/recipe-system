@@ -36,12 +36,12 @@
       <div class="dish-info">
         <div class="dish-header">
           <h3>{{ dish.name }}</h3>
-          <span class="badge calories">{{ dish.calories }} кк</span>
+          <span class="badge calories">{{ dish.nutritionValue.calories }} кк</span>
         </div>
         <div class="nutrition-info">
-          <span class="n-badge proteins">Б: {{ dish.proteins }}г</span>
-          <span class="n-badge fats">Ж: {{ dish.fats }}г</span>
-          <span class="n-badge carbs">У: {{ dish.carbs }}г</span>
+          <span class="n-badge proteins">Б: {{ dish.nutritionValue.proteins }}г</span>
+          <span class="n-badge fats">Ж: {{ dish.nutritionValue.fats }}г</span>
+          <span class="n-badge carbs">У: {{ dish.nutritionValue.carbs }}г</span>
         </div>
         <div class="ingredient-section">
           <div class="ingredient-header">

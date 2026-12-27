@@ -36,10 +36,12 @@ export class DishCreationForm {
   form = this.formBuilder.nonNullable.group({
     name: ['', [Validators.required, Validators.minLength(2)]],
     photos: [[] as (File | string)[], [Validators.min(0), Validators.maxLength(5)]],
-    calories: [0, [Validators.required, Validators.min(0)]],
-    proteins: [0, [Validators.required, Validators.min(0), Validators.max(100)]],
-    fats: [0, [Validators.required, Validators.min(0), Validators.max(100)]],
-    carbs: [0, [Validators.required, Validators.min(0), Validators.max(100)]],
+    nutritionValue: this.formBuilder.nonNullable.group({
+      calories: [0, [Validators.required, Validators.min(0)]],
+      proteins: [0, [Validators.required, Validators.min(0), Validators.max(100)]],
+      fats: [0, [Validators.required, Validators.min(0), Validators.max(100)]],
+      carbs: [0, [Validators.required, Validators.min(0), Validators.max(100)]],
+    }),
     ingredients: this.formBuilder.array<FormGroup>([]),
     category: ['Первое' as DishCategory, Validators.required],
     portionSize: [100, [Validators.required, Validators.min(1)]],
@@ -113,10 +115,12 @@ export class DishCreationForm {
 
         this.form.patchValue(
           {
-            calories: total.calories,
-            proteins: total.proteins,
-            fats: total.fats,
-            carbs: total.carbs,
+            nutritionValue: {
+              calories: total.calories,
+              proteins: total.proteins,
+              fats: total.fats,
+              carbs: total.carbs,
+            },
           },
           { emitEvent: false },
         );

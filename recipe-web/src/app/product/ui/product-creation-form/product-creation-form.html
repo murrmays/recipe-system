@@ -9,26 +9,31 @@
     <input type="text" formControlName="name" />
     <app-form-error [control]="form.controls.name"></app-form-error>
   </div>
-  <div class="form-group">
-    <label>Калорийность (на 100 г)</label>
-    <input type="number" formControlName="calories" />
-    <app-form-error [control]="form.controls.calories"></app-form-error>
-  </div>
-  <div class="nutrients-row">
+  <div formGroupName="nutritionValue">
     <div class="form-group">
-      <label>Белки (на 100 г)</label>
-      <input type="number" formControlName="proteins" />
-      <app-form-error [control]="form.controls.proteins"></app-form-error>
+      <label>Калорийность (на 100 г)</label>
+      <input type="number" formControlName="calories" />
+      <app-form-error [control]="form.controls.nutritionValue.controls.calories"></app-form-error>
     </div>
-    <div class="form-group">
-      <label>Жиры (на 100 г)</label>
-      <input type="number" formControlName="fats" />
-      <app-form-error [control]="form.controls.fats"></app-form-error>
-    </div>
-    <div class="form-group">
-      <label>Углеводы (на 100 г)</label>
-      <input type="number" formControlName="carbs" />
-      <app-form-error [control]="form.controls.carbs"></app-form-error>
+
+    <div class="nutrients-row">
+      <div class="form-group">
+        <label>Белки (на 100 г)</label>
+        <input type="number" formControlName="proteins" />
+        <app-form-error [control]="form.controls.nutritionValue.controls.proteins"></app-form-error>
+      </div>
+
+      <div class="form-group">
+        <label>Жиры (на 100 г)</label>
+        <input type="number" formControlName="fats" />
+        <app-form-error [control]="form.controls.nutritionValue.controls.fats"></app-form-error>
+      </div>
+
+      <div class="form-group">
+        <label>Углеводы (на 100 г)</label>
+        <input type="number" formControlName="carbs" />
+        <app-form-error [control]="form.controls.nutritionValue.controls.carbs"></app-form-error>
+      </div>
     </div>
   </div>
   <app-form-error [control]="form"></app-form-error>
