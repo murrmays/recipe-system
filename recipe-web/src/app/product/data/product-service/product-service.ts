@@ -1,9 +1,9 @@
 import { Component, inject } from '@angular/core';
 import { Product, ProductDraft } from '../../models/product';
-import { Observable, switchMap, throwError } from 'rxjs';
+import { Observable } from 'rxjs';
 import { ProductFilter } from '../../models/product-filters';
-import { MockDbService } from '../../../core/data/mock-db-service/mock-db-service';
 import { ApiService } from '../../../core/data/api-service/api-service';
+import { ProductDbService } from '../../../core/data/mock-db-service/mock-product-db.service';
 
 @Component({
   selector: 'app-product-service',
@@ -12,7 +12,7 @@ import { ApiService } from '../../../core/data/api-service/api-service';
   styleUrl: './product-service.css',
 })
 export class ProductService {
-  // private db = inject(MockDbService);
+  // private db = inject(ProductDbService);
   private db = inject(ApiService);
 
   createProduct(draft: ProductDraft): Observable<Product> {

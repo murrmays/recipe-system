@@ -1,10 +1,10 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
-import { Component, inject, Injectable } from '@angular/core';
+import { inject, Injectable } from '@angular/core';
 import { ProductFilter } from '../../../product/models/product-filters';
 import { Observable } from 'rxjs';
-import { Product, ProductDraft } from '../../../product/models/product';
+import { Product } from '../../../product/models/product';
 import { DishFilter } from '../../../dish/models/dish-filter';
-import { Dish, DishDraft } from '../../../dish/models/dish';
+import { Dish } from '../../../dish/models/dish';
 
 @Injectable({
   providedIn: 'root',
@@ -17,16 +17,16 @@ export class ApiService {
     let params = new HttpParams();
 
     Object.entries(filter).forEach(([key, value]) => {
-    if (value !== undefined && value !== null && value !== '') {
-      if (Array.isArray(value)) {
-        value.forEach(item => params = params.append(key, item));
-      } else {
-        params = params.set(key, value.toString());
+      if (value !== undefined && value !== null && value !== '') {
+        if (Array.isArray(value)) {
+          value.forEach((item) => (params = params.append(key, item)));
+        } else {
+          params = params.set(key, value.toString());
+        }
       }
-    }
-  });
+    });
 
-    return this.http.get<Product[]>(`${this.BASE_URL}/products`, {params});
+    return this.http.get<Product[]>(`${this.BASE_URL}/products`, { params });
   }
   getProduct(id: string): Observable<Product> {
     return this.http.get<Product>(`${this.BASE_URL}/products/${id}`);
@@ -45,19 +45,19 @@ export class ApiService {
     let params = new HttpParams();
 
     Object.entries(filter).forEach(([key, value]) => {
-    if (value !== undefined && value !== null && value !== '') {
-      if (Array.isArray(value)) {
-        value.forEach(item => params = params.append(key, item));
-      } else {
-        params = params.set(key, value.toString());
+      if (value !== undefined && value !== null && value !== '') {
+        if (Array.isArray(value)) {
+          value.forEach((item) => (params = params.append(key, item)));
+        } else {
+          params = params.set(key, value.toString());
+        }
       }
-    }
-  });
+    });
 
-    return this.http.get<Dish[]>(`${this.BASE_URL}/dishes`, {params});
+    return this.http.get<Dish[]>(`${this.BASE_URL}/dishes`, { params });
   }
-  getDishesContainingProduct(productId: string): Observable<Dish[]>{
-    return this.http.get<Dish[]>(`${this.BASE_URL}/dishes/${productId}`)
+  getDishesContainingProduct(productId: string): Observable<Dish[]> {
+    return this.http.get<Dish[]>(`${this.BASE_URL}/dishes/${productId}`);
   }
   getDish(id: string): Observable<Dish> {
     return this.http.get<Dish>(`${this.BASE_URL}/dishes/${id}`);

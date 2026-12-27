@@ -1,11 +1,11 @@
 import { Component, inject } from '@angular/core';
 import { Dish, DishDraft } from '../../models/dish';
-import { Observable, throwError } from 'rxjs';
+import { Observable } from 'rxjs';
 import { NutritionValue } from '../../../core/models/nutrition-value';
 import { DishFilter } from '../../models/dish-filter';
-import { MockDbService } from '../../../core/data/mock-db-service/mock-db-service';
 import { ApiService } from '../../../core/data/api-service/api-service';
 import { DishIngredient } from '../../models/dish-ingredient';
+import { DishDbService } from '../../../core/data/mock-db-service/mock-dish-db.service';
 
 @Component({
   selector: 'app-dish-service',
@@ -14,7 +14,7 @@ import { DishIngredient } from '../../models/dish-ingredient';
   styleUrl: './dish-service.css',
 })
 export class DishService {
-  // private db = inject(MockDbService);
+  // private db = inject(DishDbService);
   private db = inject(ApiService);
 
   createDish(draft: DishDraft): Observable<Dish> {
