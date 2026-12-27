@@ -1,0 +1,40 @@
+<div class="photo-upload">
+  <label>{{ label() }} (макс. {{ maxPhotos() }})</label>
+
+  <div
+    class="dropzone"
+    (click)="fileInput.click()"
+    (dragover)="onDragOver($event)"
+    (drop)="onDrop($event)"
+  >
+    <input
+      type="file"
+      #fileInput
+      (change)="onFileSelected($event)"
+      multiple
+      accept="image/*"
+      hidden
+      [disabled]="photos().length >= maxPhotos()"
+    />
+
+    <div class="dropzone-content">
+      @if (photos().length < maxPhotos()) {
+        <p>Нажмите или перетащите фото сюда</p>
+      } @else {
+        <p>Достигнуто максимальное количество фотографий</p>
+      }
+    </div>
+  </div>
+
+  <div class="photos-preview">
+    @for (photo of photos(); track $index) {
+      <div class="preview-item">
+        <img [src]="getPhotoPreview(photo)" alt="preview" />
+
+        <button type="button" class="remove-photo" (click)="removePhoto($index)">
+          <lucide-icon name="X"></lucide-icon>
+        </button>
+      </div>
+    }
+  </div>
+</div>

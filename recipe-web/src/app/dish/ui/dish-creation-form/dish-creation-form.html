@@ -93,38 +93,11 @@
     </div>
   </div>
   <div class="form-group">
-    <label>Фотографии блюда (макс. 5)</label>
-
-    <div
-      class="dropzone"
-      (click)="fileInput.click()"
-      (dragover)="onDragOver($event)"
-      (drop)="onDrop($event)"
-    >
-      <input
-        type="file"
-        #fileInput
-        (change)="onFileSelected($event)"
-        multiple
-        accept="image/*"
-        hidden
-      />
-
-      <div class="dropzone-content">
-        <p>Нажмите или перетащите фото сюда</p>
-      </div>
-    </div>
-
-    <div class="photos-preview">
-      @for (photo of form.controls.photos.value; track $index) {
-        <div class="preview-item">
-          <img [src]="getPhotoPreview(photo)" alt="preview" />
-          <button type="button" class="remove-photo" (click)="removePhoto($index)">
-            <lucide-icon name="X"></lucide-icon>
-          </button>
-        </div>
-      }
-    </div>
+    <app-photo-upload-component
+      label="Фотографии блюда"
+      [photos]="form.controls.photos.value"
+      (photosChange)="form.controls.photos.setValue($event)"
+    />
   </div>
   <button class="submit-btn" [disabled]="!form.valid">Создать</button>
 </form>
