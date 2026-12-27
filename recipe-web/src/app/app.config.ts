@@ -8,7 +8,8 @@ import { ProductStateService } from './product/data/product-state-service/produc
 import { ChevronDown, LucideAngularModule, Pencil, Trash, X} from 'lucide-angular';
 import { DishService } from './dish/data/dish-service/dish-service';
 import { DishStateService } from './dish/data/dish-state-service/dish-state-service';
-import { MockDbService } from './core/data/mock-db-service/mock-db-service';
+import { ProductDbService } from './core/data/mock-db-service/mock-product-db.service';
+import { DishDbService } from './core/data/mock-db-service/mock-dish-db.service';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -16,7 +17,8 @@ export const appConfig: ApplicationConfig = {
     provideRouter(routes),
     ProductService,
     ProductStateService,
-    MockDbService,
+    ProductDbService,
+    DishDbService,
     DishService,
     DishStateService,
     importProvidersFrom(
