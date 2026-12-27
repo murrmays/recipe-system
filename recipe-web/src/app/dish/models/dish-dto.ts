@@ -1,4 +1,5 @@
 import { Flag } from '../../core/models/flags';
+import { WeightInGrams } from '../../core/models/weight-in-grams';
 import { Dish } from './dish';
 import { DishCategory } from './dish-category';
 import { DishIngredient } from './dish-ingredient';
@@ -8,11 +9,11 @@ export interface DishDto {
   name: string;
   photos?: (File | string)[];
   calories: number;
-    proteins: number;
-    fats: number;
-    carbs: number;
+  proteins: number;
+  fats: number;
+  carbs: number;
   ingredients: DishIngredient[];
-  portionSize: number;
+  portionSize: WeightInGrams;
   category: DishCategory;
   flags?: Flag[];
   creationDate?: Date;

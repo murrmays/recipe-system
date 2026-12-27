@@ -54,7 +54,10 @@ export class DishCreationForm {
     effect(() => {
       const data = this.initialData();
       if (data) {
-        this.form.patchValue(data);
+        this.form.patchValue({
+          ...data,
+          portionSize: data.portionSize.value,
+        });
         this.ingredientsArray.clear();
 
         if (data.ingredients && data.ingredients.length > 0) {
@@ -79,6 +82,9 @@ export class DishCreationForm {
       const data = this.form.getRawValue();
       const formattedData = {
         ...data,
+        portionSize: {
+          value: data.portionSize,
+        },
         ingredients: data.ingredients as DishIngredient[],
       };
       this.formSubmit.emit(formattedData as DishDraft);

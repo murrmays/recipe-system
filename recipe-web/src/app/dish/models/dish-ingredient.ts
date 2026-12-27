@@ -1,10 +1,11 @@
 import { NutritionValue } from '../../core/models/nutrition-value';
+import { WeightInGrams } from '../../core/models/weight-in-grams';
 import { Product } from '../../product/models/product';
 
 export class DishIngredient {
   constructor(
     public product: Product,
-    public amount: number,
+    public amount: WeightInGrams,
   ) {}
 
   calculateNutrition(): NutritionValue {
