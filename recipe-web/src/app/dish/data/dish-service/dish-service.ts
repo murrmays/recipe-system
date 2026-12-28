@@ -6,6 +6,7 @@ import { DishFilter } from '../../models/dish-filter';
 import { ApiService } from '../../../core/data/api-service/api-service';
 import { DishIngredient } from '../../models/dish-ingredient';
 import { DishDbService } from '../../../core/data/mock-db-service/mock-dish-db.service';
+import { BaseFoodService } from '../../../core/data/base-food-service.ts/base-food-service';
 
 @Component({
   selector: 'app-dish-service',
@@ -13,13 +14,11 @@ import { DishDbService } from '../../../core/data/mock-db-service/mock-dish-db.s
   templateUrl: './dish-service.html',
   styleUrl: './dish-service.css',
 })
-export class DishService {
+export class DishService extends BaseFoodService<Dish, DishFilter, DishDraft> {
   // private db = inject(DishDbService);
   private db = inject(ApiService);
 
-  createDish(draft: DishDraft): Observable<Dish> {
-    const formData = new FormData();
-
+  create(draft: DishDraft): Observable<Dish> {
     const dishDto = {
       name: draft.name,
       calories: draft.nutritionValue.calories,
@@ -34,31 +33,17 @@ export class DishService {
       })),
       flags: draft.flags,
     };
-    const jsonBlob = new Blob([JSON.stringify(dishDto)], {
-      type: 'application/json',
-    });
-    formData.append('dto', jsonBlob);
 
-    if (draft.photos && draft.photos.length > 0) {
-      draft.photos.forEach((photo: any) => {
-        const fileToUpload = photo.file ? photo.file : photo;
-        formData.append('files', fileToUpload);
-      });
-    }
-
+    const formData = this.buildCreateFormData(dishDto, draft.photos);
     return this.db.createDish(formData);
   }
-  getAllDishes(filter: DishFilter): Observable<Dish[]> {
+  getAll(filter: DishFilter): Observable<Dish[]> {
     return this.db.getFilteredDishes(filter);
   }
-  getDishById(id: string): Observable<Dish | undefined> {
+  getById(id: string): Observable<Dish | undefined> {
     return this.db.getDish(id);
   }
-  editDish(id: string, draft: DishDraft): Observable<Dish | undefined> {
-    const formData = new FormData();
-    const existingPhotoPaths = draft.photos?.filter((p: any) => typeof p === 'string');
-    const newPhotoFiles = draft.photos?.filter((p: any) => typeof p !== 'string');
-
+  update(id: string, draft: DishDraft): Observable<Dish | undefined> {
     const dishDto = {
       name: draft.name,
       nutritionValue: draft.nutritionValue,
@@ -68,21 +53,13 @@ export class DishService {
         productId: ing.product.id,
         amount: ing.amount,
       })),
-      photos: existingPhotoPaths,
       flags: draft.flags,
     };
-    const jsonBlob = new Blob([JSON.stringify(dishDto)], {
-      type: 'application/json',
-    });
-    formData.append('dto', jsonBlob);
 
-    newPhotoFiles?.forEach((photo: any) => {
-      const fileToUpload = photo.file ? photo.file : photo;
-      formData.append('files', fileToUpload);
-    });
+    const formData = this.buildUpdateFormData(dishDto, draft.photos);
     return this.db.editDish(id, formData);
   }
-  deleteDish(id: string): Observable<void> {
+  delete(id: string): Observable<void> {
     return this.db.deleteDish(id);
   }
 
