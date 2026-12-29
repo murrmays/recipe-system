@@ -1,13 +1,12 @@
 import { Component, computed, inject, input, output, signal } from '@angular/core';
 import { Dish } from '../../models/dish';
 import { LucideAngularModule } from 'lucide-angular';
-import { DatePipe } from '@angular/common';
 import { Router } from '@angular/router';
 import { Photo } from '../../../core/models/photo';
 
 @Component({
   selector: 'app-dish-row',
-  imports: [LucideAngularModule, DatePipe],
+  imports: [LucideAngularModule],
   templateUrl: './dish-row.html',
   styleUrl: './dish-row.css',
 })

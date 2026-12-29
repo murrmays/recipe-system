@@ -1,8 +1,4 @@
-import { Flag } from "../../core/models/flags";
-import { DishCategory } from "./dish-category";
+import { FoodFilter } from '../../core/models/food-filter';
+import { DishCategory } from './dish-category';
 
-export interface DishFilter{
-    categories?: DishCategory[];
-    flags?: Flag[];
-    search?: string;
-}
+export interface DishFilter extends FoodFilter<DishCategory> {}

@@ -1,12 +1,10 @@
 import { Flag } from '../../core/models/flags';
+import { FoodFilter } from '../../core/models/food-filter';
 import { ProductCategory } from './product-category';
 import { Readiness } from './readiness';
 
-export interface ProductFilter {
-  categories?: ProductCategory[];
+export interface ProductFilter extends FoodFilter<ProductCategory> {
   readiness?: Readiness[];
-  flags?: Flag[];
-  search?: string;
   sort?: ProductSort;
 }
 
