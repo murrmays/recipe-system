@@ -9,7 +9,7 @@ export class DishIngredient {
   ) {}
 
   calculateNutrition(): NutritionValue {
-    const ratio = Math.max(0, Number(this.amount) || 0) / 100;
+    const ratio = Math.max(0, Number(this.amount.value) || 0) / 100;
 
     return {
       calories: (Number(this.product.nutritionValue.calories) || 0) * ratio,
