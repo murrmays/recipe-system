@@ -11,6 +11,7 @@ import { FormError } from '../../../core/ui/form-error/form-error';
 import { combineLatest, debounceTime, startWith } from 'rxjs';
 import { DishIngredient } from '../../models/dish-ingredient';
 import { PhotoUploadComponent } from '../../../core/ui/photo-upload-component/photo-upload-component';
+import { Photo } from '../../../core/models/photo';
 
 @Component({
   selector: 'app-dish-creation-form',
@@ -31,11 +32,11 @@ export class DishCreationForm {
   categoryOptions = DishCategoryList;
   flagOptions = FlagsList;
   macroMap = MACRO_MAP;
-  photoPreviews: (File | string)[] = [];
+  photoPreviews: Photo[] = [];
 
   form = this.formBuilder.nonNullable.group({
     name: ['', [Validators.required, Validators.minLength(2)]],
-    photos: [[] as (File | string)[], [Validators.min(0), Validators.maxLength(5)]],
+    photos: [[] as Photo[], [Validators.min(0), Validators.maxLength(5)]],
     nutritionValue: this.formBuilder.nonNullable.group({
       calories: [0, [Validators.required, Validators.min(0)]],
       proteins: [0, [Validators.required, Validators.min(0), Validators.max(100)]],

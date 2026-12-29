@@ -45,7 +45,7 @@ export class DishPage {
     const existingDish = this.dishToEdit();
 
     if (existingDish) {
-      this.service.editDish(existingDish.id, draft).subscribe({
+      this.service.update(existingDish.id, draft).subscribe({
         next: () => {
           this.alertData.set({ type: 'success', msg: 'Блюдо успешно обновлено' });
           this.dishStateService.refresh();
@@ -57,7 +57,7 @@ export class DishPage {
         },
       });
     } else {
-      this.service.createDish(draft).subscribe({
+      this.service.create(draft).subscribe({
         next: () => {
           this.alertData.set({ type: 'success', msg: 'Блюдо успешно добавлено' });
           this.isSubmitting.set(false);
@@ -100,7 +100,7 @@ export class DishPage {
     }
 
     if (id) {
-      this.service.deleteDish(id).subscribe({
+      this.service.delete(id).subscribe({
         next: () => {
           this.state.refresh();
           this.alertData.set({ msg: 'Блюдо успешно удалено', type: 'success' });

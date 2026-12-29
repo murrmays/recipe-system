@@ -26,7 +26,7 @@ export class ProductStateService {
     toObservable(this.filters).pipe(
       observeOn(asyncScheduler),
       tap(() => this.isLoading.set(true)),
-      switchMap((f) => this.service.getFilteredProducts(f).pipe(catchError(() => of([])))),
+      switchMap((f) => this.service.getAll(f).pipe(catchError(() => of([])))),
       tap(() => this.isLoading.set(false)),
     ),
     { initialValue: [] as Product[] },

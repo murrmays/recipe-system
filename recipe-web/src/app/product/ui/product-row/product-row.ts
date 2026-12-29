@@ -2,6 +2,7 @@ import { Component, computed, inject, input, output, signal } from '@angular/cor
 import { Product } from '../../models/product';
 import { LucideAngularModule } from 'lucide-angular';
 import { Router } from '@angular/router';
+import { Photo } from '../../../core/models/photo';
 
 @Component({
   selector: 'app-product-row',
@@ -18,17 +19,30 @@ export class ProductRow {
   private readonly SERVER_URL = 'http://localhost:8080';
   private router = inject(Router);
 
-  displayPhotos = computed(() => {
-    const photos = this.productInfo().photos || [];
+  private previewUrls = new Map<Photo, string>();
 
-    return photos.map((p) => {
-      if (typeof p === 'string') {
-        return p.startsWith('http') ? p : `${this.SERVER_URL}${p}`;
-      } else if (p instanceof File) {
-        return URL.createObjectURL(p);
+  displayPhotos = computed(() => {
+    const photos = this.productInfo()?.photos || [];
+
+    return photos.map((photo) => {
+      if (photo.isExisting) {
+        const url = photo.url;
+
+        if (url.startsWith('http') || url.startsWith('blob:') || url.startsWith('data:')) {
+          return url;
+        }
+
+        return `${this.SERVER_URL}${url}`;
       }
 
-      return '';
+      let preview = this.previewUrls.get(photo);
+
+      if (!preview) {
+        preview = URL.createObjectURL(photo.file);
+        this.previewUrls.set(photo, preview);
+      }
+
+      return preview;
     });
   });
 
@@ -59,10 +73,10 @@ export class ProductRow {
   }
 
   ngOnDestroy() {
-    this.displayPhotos().forEach((url) => {
-      if (url.startsWith('blob:')) {
-        URL.revokeObjectURL(url);
-      }
-    });
+    for (const url of this.previewUrls.values()) {
+      URL.revokeObjectURL(url);
+    }
+
+    this.previewUrls.clear();
   }
 }

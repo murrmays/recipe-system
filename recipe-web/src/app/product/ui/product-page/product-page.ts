@@ -46,7 +46,7 @@ export class ProductPage {
     const existingProduct = this.productToEdit();
 
     if (existingProduct) {
-      this.service.editProduct(existingProduct.id, draft).subscribe({
+      this.service.update(existingProduct.id, draft).subscribe({
         next: () => {
           this.alertData.set({ type: 'success', msg: 'Продукт успешно обновлен' });
           this.stateService.refresh();
@@ -58,7 +58,7 @@ export class ProductPage {
         },
       });
     } else {
-      this.service.createProduct(draft).subscribe({
+      this.service.create(draft).subscribe({
         next: () => {
           this.alertData.set({ type: 'success', msg: 'Продукт успешно добавлен' });
           this.isSubmitting.set(false);
@@ -98,7 +98,7 @@ export class ProductPage {
     }
 
     if (id) {
-      this.service.deleteProduct(id).subscribe({
+      this.service.delete(id).subscribe({
         next: () => {
           this.state.refresh();
           this.alertData.set({ msg: 'Продукт успешно удален', type: 'success' });

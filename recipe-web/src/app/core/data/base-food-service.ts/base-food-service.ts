@@ -1,4 +1,5 @@
 import { Observable } from 'rxjs';
+import { Photo } from '../../models/photo';
 
 export abstract class BaseFoodService<T, TFilter, TDraft> {
   abstract create(draft: TDraft): Observable<T>;
@@ -11,55 +12,50 @@ export abstract class BaseFoodService<T, TFilter, TDraft> {
 
   abstract delete(id: string): Observable<void>;
 
-  protected buildCreateFormData(
-    dto: Record<string, unknown>,
-    photos?: unknown[],
-  ): FormData {
+  protected buildCreateFormData(dto: Record<string, unknown>, photos?: Photo[]): FormData {
     const formData = new FormData();
 
-    const jsonBlob = new Blob([JSON.stringify(dto)], {
-      type: 'application/json',
-    });
+    formData.append(
+      'dto',
+      new Blob([JSON.stringify(dto)], {
+        type: 'application/json',
+      }),
+    );
 
-    formData.append('dto', jsonBlob);
-
-    if (photos && photos.length > 0) {
-      photos.forEach((photo: any) => {
-        const fileToUpload = photo.file ? photo.file : photo;
-        formData.append('files', fileToUpload);
+    photos
+      ?.filter((photo) => photo.isNew)
+      .forEach((photo) => {
+        formData.append('files', photo.file);
       });
-    }
 
     return formData;
   }
 
-  protected buildUpdateFormData(
-    dto: Record<string, unknown>,
-    photos?: unknown[],
-  ): FormData {
+  protected buildUpdateFormData(dto: Record<string, unknown>, photos?: Photo[]): FormData {
     const formData = new FormData();
 
-    const existingPhotoPaths = photos?.filter(
-      (p: any) => typeof p === 'string',
-    );
-    const newPhotoFiles = photos?.filter(
-      (p: any) => typeof p !== 'string',
-    );
+    const existingPhotoPaths = photos
+      ?.filter((photo) => photo.isExisting)
+      .map((photo) => photo.url);
+
+    const newPhotoFiles = photos?.filter((photo) => photo.isNew).map((photo) => photo.file);
 
     const updateDto = {
       ...dto,
       photos: existingPhotoPaths,
     };
 
-    const jsonBlob = new Blob([JSON.stringify(updateDto)], {
-      type: 'application/json',
-    });
+    formData.append(
+      'dto',
+      new Blob([JSON.stringify(updateDto)], {
+        type: 'application/json',
+      }),
+    );
 
-    formData.append('dto', jsonBlob);
-
-    newPhotoFiles?.forEach((photo: any) => {
-      const fileToUpload = photo.file ? photo.file : photo;
-      formData.append('files', fileToUpload);
+    newPhotoFiles?.forEach((file) => {
+      if (file) {
+        formData.append('files', file);
+      }
     });
 
     return formData;

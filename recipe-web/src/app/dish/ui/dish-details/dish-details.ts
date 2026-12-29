@@ -10,6 +10,7 @@ import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { map, of, switchMap } from 'rxjs';
 import { AlertModal } from '../../../core/ui/alert-modal/alert-modal';
 import { DishCreationForm } from '../dish-creation-form/dish-creation-form';
+import { Photo } from '../../../core/models/photo';
 
 @Component({
   selector: 'app-dish-details',
@@ -43,33 +44,39 @@ export class DishDetails {
     ).pipe(
       switchMap(({ id }) => {
         if (!id) return of(null);
-        return this.service.getDishById(id);
+        return this.service.getById(id);
       }),
     ),
     { initialValue: null },
   );
 
+  private previewUrls = new Map<Photo, string>();
+
   displayPhotos = computed(() => {
     const photos = this.dishInfo()?.photos || [];
 
-    return photos.map((p) => {
-      if (typeof p === 'string') {
-        return p.startsWith('http') ? p : `${this.SERVER_URL}${p}`;
-      } else if (p instanceof File) {
-        return URL.createObjectURL(p);
+    return photos.map((photo) => {
+      if (photo.isExisting) {
+        const url = photo.url;
+
+        if (url.startsWith('http') || url.startsWith('blob:') || url.startsWith('data:')) {
+          return url;
+        }
+
+        return `${this.SERVER_URL}${url}`;
       }
 
-      return '';
+      let preview = this.previewUrls.get(photo);
+
+      if (!preview) {
+        preview = URL.createObjectURL(photo.file);
+        this.previewUrls.set(photo, preview);
+      }
+
+      return preview;
     });
   });
 
-  ngOnDestroy() {
-    this.displayPhotos().forEach((url) => {
-      if (url.startsWith('blob:')) {
-        URL.revokeObjectURL(url);
-      }
-    });
-  }
   handleEdit(id: string) {
     const dish = this.state.state().find((d) => d.id === id);
     if (dish) {
@@ -87,7 +94,7 @@ export class DishDetails {
     const existingDish = this.dishToEdit();
 
     if (existingDish) {
-      this.service.editDish(existingDish.id, draft).subscribe({
+      this.service.update(existingDish.id, draft).subscribe({
         next: () => {
           this.alertData.set({ type: 'success', msg: 'Блюдо успешно обновлено' });
           this.refreshTrigger.update((v) => v + 1);
@@ -99,7 +106,7 @@ export class DishDetails {
         },
       });
     } else {
-      this.service.createDish(draft).subscribe({
+      this.service.create(draft).subscribe({
         next: () => {
           this.alertData.set({ type: 'success', msg: 'Блюдо успешно добавлено' });
           this.isSubmitting.set(false);
@@ -139,7 +146,7 @@ export class DishDetails {
     }
 
     if (id) {
-      this.service.deleteDish(id).subscribe({
+      this.service.delete(id).subscribe({
         next: () => {
           this.state.refresh();
           this.alertData.set({ msg: 'Блюдо успешно удалено', type: 'success' });
@@ -152,5 +159,13 @@ export class DishDetails {
       this.alertData.set(null);
     }
     this.alertData.set(null);
+  }
+
+  ngOnDestroy() {
+    for (const url of this.previewUrls.values()) {
+      URL.revokeObjectURL(url);
+    }
+
+    this.previewUrls.clear();
   }
 }

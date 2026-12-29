@@ -9,6 +9,7 @@ import { ProductService } from '../../data/product-service/product-service';
 import { AlertModal } from '../../../core/ui/alert-modal/alert-modal';
 import { ProductCreationForm } from '../product-creation-form/product-creation-form';
 import { Product, ProductDraft } from '../../models/product';
+import { Photo } from '../../../core/models/photo';
 
 @Component({
   selector: 'app-product-details',
@@ -33,7 +34,7 @@ export class ProductDetails {
     ).pipe(
       switchMap(({ id }) => {
         if (!id) return of(null);
-        return this.service.getProductByName(id);
+        return this.service.getById(id);
       }),
     ),
     { initialValue: null },
@@ -45,17 +46,30 @@ export class ProductDetails {
   isSubmitting = signal(false);
   productToEdit = signal<Product | null>(null);
 
+  private previewUrls = new Map<Photo, string>();
+
   displayPhotos = computed(() => {
     const photos = this.productInfo()?.photos || [];
 
-    return photos.map((p) => {
-      if (typeof p === 'string') {
-        return p.startsWith('http') ? p : `${this.SERVER_URL}${p}`;
-      } else if (p instanceof File) {
-        return URL.createObjectURL(p);
+    return photos.map((photo) => {
+      if (photo.isExisting) {
+        const url = photo.url;
+
+        if (url.startsWith('http') || url.startsWith('blob:') || url.startsWith('data:')) {
+          return url;
+        }
+
+        return `${this.SERVER_URL}${url}`;
       }
 
-      return '';
+      let preview = this.previewUrls.get(photo);
+
+      if (!preview) {
+        preview = URL.createObjectURL(photo.file);
+        this.previewUrls.set(photo, preview);
+      }
+
+      return preview;
     });
   });
 
@@ -75,7 +89,7 @@ export class ProductDetails {
     const existingProduct = this.productInfo();
 
     if (existingProduct) {
-      this.service.editProduct(existingProduct.id, draft).subscribe({
+      this.service.update(existingProduct.id, draft).subscribe({
         next: () => {
           this.alertData.set({ type: 'success', msg: 'Продукт успешно обновлен' });
           this.refreshTrigger.update((v) => v + 1);
@@ -87,7 +101,7 @@ export class ProductDetails {
         },
       });
     } else {
-      this.service.createProduct(draft).subscribe({
+      this.service.create(draft).subscribe({
         next: () => {
           this.alertData.set({ type: 'success', msg: 'Продукт успешно добавлен' });
           this.isSubmitting.set(false);
@@ -125,7 +139,7 @@ export class ProductDetails {
     if (this.productInfo()) {
       const id = this.productInfo()?.id;
       if (!id) return;
-      this.service.deleteProduct(id).subscribe({
+      this.service.delete(id).subscribe({
         next: () => {
           this.alertData.set({ msg: 'Продукт успешно удален', type: 'success' });
         },
@@ -140,10 +154,10 @@ export class ProductDetails {
   }
 
   ngOnDestroy() {
-    this.displayPhotos().forEach((url) => {
-      if (url.startsWith('blob:')) {
-        URL.revokeObjectURL(url);
-      }
-    });
+    for (const url of this.previewUrls.values()) {
+      URL.revokeObjectURL(url);
+    }
+
+    this.previewUrls.clear();
   }
 }

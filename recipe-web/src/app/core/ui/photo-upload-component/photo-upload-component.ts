@@ -1,7 +1,8 @@
 import { Component, effect, input, OnDestroy, output } from '@angular/core';
 import { LucideAngularModule } from 'lucide-angular';
+import { Photo } from '../../models/photo';
 
-export type Photo = File | string;
+// export type Photo = File | string;
 
 @Component({
   selector: 'app-photo-upload-component',
@@ -16,18 +17,16 @@ export class PhotoUploadComponent implements OnDestroy {
   label = input('Фотографии');
   maxPhotos = input(5);
 
-  private previewUrls = new Map<File, string>();
+  private previewUrls = new Map<Photo, string>();
 
   constructor() {
     effect(() => {
-      const currentFiles = new Set(
-        this.photos().filter((photo): photo is File => photo instanceof File),
-      );
+      const currentPhotos = new Set(this.photos().filter((photo) => photo.isNew));
 
-      for (const [file, url] of this.previewUrls) {
-        if (!currentFiles.has(file)) {
+      for (const [photo, url] of this.previewUrls) {
+        if (!currentPhotos.has(photo)) {
           URL.revokeObjectURL(url);
-          this.previewUrls.delete(file);
+          this.previewUrls.delete(photo);
         }
       }
     });
@@ -49,31 +48,32 @@ export class PhotoUploadComponent implements OnDestroy {
     for (const file of Array.from(files)) {
       if (newPhotos.length >= this.maxPhotos()) break;
 
-      newPhotos.push(file);
+      newPhotos.push(Photo.newFile(file));
     }
 
     this.photosChange.emit(newPhotos);
   }
 
   getPhotoPreview(photo: Photo): string {
-    if (typeof photo === 'string') {
-      if (photo.startsWith('http') || photo.startsWith('blob:') || photo.startsWith('data:')) {
-        return photo;
+    if (photo.isExisting) {
+      const url = photo.url;
+
+      if (url.startsWith('http') || url.startsWith('blob:') || url.startsWith('data:')) {
+        return url;
       }
 
-      return `http://localhost:8080${photo}`;
+      return `http://localhost:8080${url}`;
     }
 
     let preview = this.previewUrls.get(photo);
 
     if (!preview) {
-      preview = URL.createObjectURL(photo);
+      preview = URL.createObjectURL(photo.file);
       this.previewUrls.set(photo, preview);
     }
 
     return preview;
   }
-
   removePhoto(index: number): void {
     const updatedPhotos = [...this.photos()];
 

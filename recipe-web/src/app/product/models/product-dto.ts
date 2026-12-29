@@ -2,11 +2,12 @@ import { Readiness } from './readiness';
 import { ProductCategory } from './product-category';
 import { Flag } from '../../core/models/flags';
 import { Product } from './product';
+import { Photo } from '../../core/models/photo';
 
 export interface ProductDto {
   id: string;
   name: string;
-  photos?: (File | string)[];
+  photos?: Photo[];
   calories: number;
   proteins: number;
   fats: number;

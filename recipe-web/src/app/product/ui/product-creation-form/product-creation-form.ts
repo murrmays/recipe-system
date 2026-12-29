@@ -7,6 +7,7 @@ import { Readiness, ReadinessList } from '../../models/readiness';
 import { LucideAngularModule } from 'lucide-angular';
 import { FormError } from '../../../core/ui/form-error/form-error';
 import { NutritionSumValidator } from '../../../core/data/nutrition-sum-validator';
+import { Photo } from '../../../core/models/photo';
 
 @Component({
   selector: 'app-product-creation-form',
@@ -21,7 +22,7 @@ export class ProductCreationForm {
   categoryOptions = ProductCategoryList;
   readinessOptions = ReadinessList;
   flagOptions = FlagsList;
-  photoPreviews: (File | string)[] = [];
+  photoPreviews: Photo[] = [];
 
   isSubmitting = input<boolean>(false);
   close = output<void>();
@@ -30,7 +31,7 @@ export class ProductCreationForm {
   form = this.formBuilder.nonNullable.group(
     {
       name: ['', [Validators.required, Validators.minLength(2)]],
-      photos: [[] as (string | File)[], [Validators.min(0), Validators.maxLength(5)]],
+      photos: [[] as Photo[], [Validators.min(0), Validators.maxLength(5)]],
       nutritionValue: this.formBuilder.nonNullable.group({
         calories: [0, [Validators.required, Validators.min(0)]],
         proteins: [0, [Validators.required, Validators.min(0), Validators.max(100)]],
@@ -61,8 +62,8 @@ export class ProductCreationForm {
       } else {
         this.form.reset();
         this.photoPreviews.forEach((p) => {
-          if (typeof p === 'string' && p.startsWith('blob:')) {
-            URL.revokeObjectURL(p);
+          if (p.isExisting && p.url.startsWith('blob:')) {
+            URL.revokeObjectURL(p.url);
           }
         });
         this.photoPreviews = [];
@@ -126,8 +127,8 @@ export class ProductCreationForm {
   removePhoto(index: number) {
     const photos = this.form.controls.photos.value;
 
-    if (typeof photos[index] === 'string' && photos[index].startsWith('blob:')) {
-      URL.revokeObjectURL(photos[index]);
+    if (photos[index].isExisting && photos[index].url.startsWith('blob:')) {
+      URL.revokeObjectURL(photos[index].url);
     }
 
     photos.splice(index, 1);
